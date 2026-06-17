@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5ecd9" />
+  <meta name="description" content="嚴選茶葉與新鮮食材，線上輕鬆點一杯屬於你的好茶。" />
+  <title>茶序 Cha Xu | 手搖飲料線上點餐</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --background: oklch(0.97 0.018 75);
+      --foreground: oklch(0.28 0.04 50);
+      --card: oklch(0.99 0.012 80);
+      --card-foreground: oklch(0.28 0.04 50);
+      --primary: oklch(0.52 0.13 45);
+      --primary-foreground: oklch(0.98 0.015 80);
+      --secondary: oklch(0.93 0.025 75);
+      --muted-foreground: oklch(0.5 0.04 55);
+      --accent: oklch(0.72 0.14 65);
+      --accent-foreground: oklch(0.25 0.04 50);
+      --border: oklch(0.88 0.025 70);
+      --sidebar-w: 360px;
+      --font-heading: "Playfair Display", "Noto Sans TC", serif;
+      --font-sans: "Noto Sans TC", system-ui, sans-serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { background: var(--background); scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--foreground);
+      background: var(--background);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img { display: block; max-width: 100%; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+
+    .font-heading { font-family: var(--font-heading); }
+    .font-mono { font-family: ui-monospace, "SFMono-Regular", monospace; }
+
+    /* Layout */
+    .app { min-height: 100vh; }
+
+    .cart-sidebar {
+      display: none;
+      position: fixed;
+      inset-block: 0;
+      left: 0;
+      width: var(--sidebar-w);
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      background: var(--card);
+      padding: 20px;
+    }
+
+    .main { flex: 1; }
+
+    /* Hero */
+    .nav {
+      max-width: 1152px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 16px;
+    }
+    .logo { font-family: var(--font-heading); font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+    .logo span { color: var(--accent); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-radius: 9999px;
+      font-weight: 600;
+      transition: transform 0.15s ease;
+    }
+    .btn-primary:hover { transform: scale(1.05); }
+    .btn-primary:active { transform: scale(0.97); }
+    .nav .btn-primary { padding: 8px 20px; font-size: 14px; }
+
+    .hero {
+      max-width: 1152px;
+      margin: 0 auto;
+      display: grid;
+      gap: 32px;
+      align-items: center;
+      padding: 24px 16px 48px;
+    }
+    .hero-eyebrow {
+      font-family: ui-monospace, monospace;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--accent);
+    }
+    .hero h1 {
+      font-family: var(--font-heading);
+      font-size: 44px;
+      font-weight: 800;
+      line-height: 1.05;
+      margin-top: 16px;
+      text-wrap: balance;
+    }
+    .hero p.lead {
+      margin-top: 20px;
+      max-width: 28rem;
+      font-size: 18px;
+      color: var(--muted-foreground);
+      text-wrap: pretty;
+    }
+    .hero-actions { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; }
+    .hero-actions .btn-primary { padding: 14px 28px; font-size: 16px; }
+    .badge-open {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 9999px;
+      padding: 14px 20px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 9999px; background: var(--accent); }
+    .hero-image {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+    }
+    .hero-image img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Menu */
+    .menu { max-width: 1024px; margin: 0 auto; padding: 64px 16px; }
+    .menu-head { text-align: center; margin-bottom: 40px; }
+    .menu-head .eyebrow {
+      font-family: ui-monospace, monospace;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--accent);
+    }
+    .menu-head h2 {
+      margin-top: 8px;
+      font-family: var(--font-heading);
+      font-size: 36px;
+      font-weight: 700;
+      text-wrap: balance;
+    }
+
+    .filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 32px; }
+    .filter {
+      border-radius: 9999px;
+      padding: 8px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .filter:hover { background: var(--secondary); }
+    .filter.active { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      transition: box-shadow 0.2s ease;
+    }
+    .card:hover { box-shadow: 0 12px 30px -12px rgba(120, 70, 30, 0.18); }
+    .card-img {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      background: var(--secondary);
+    }
+    .card-img img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .card:hover .card-img img { transform: scale(1.05); }
+    .card-tag {
+      position: absolute;
+      left: 12px; top: 12px;
+      background: var(--accent);
+      color: var(--accent-foreground);
+      border-radius: 9999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .card-body { display: flex; flex: 1; flex-direction: column; gap: 12px; padding: 20px; }
+    .card-title { font-family: var(--font-heading); font-size: 20px; font-weight: 600; line-height: 1.25; }
+    .card-desc { margin-top: 6px; font-size: 14px; color: var(--muted-foreground); text-wrap: pretty; }
+    .card-foot { display: flex; align-items: center; justify-content: space-between; }
+    .price { font-family: var(--font-heading); font-size: 24px; font-weight: 700; color: var(--primary); }
+    .price small { font-size: 15px; font-weight: 400; vertical-align: top; }
+    .btn-add {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-radius: 9999px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: transform 0.15s ease;
+    }
+    .btn-add:hover { transform: scale(1.05); }
+    .btn-add:active { transform: scale(0.95); }
+    .icon { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.5; }
+
+    /* Cart */
+    .cart {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    .cart-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .cart-head h2 { font-family: var(--font-heading); font-size: 20px; font-weight: 600; }
+    .cart-count {
+      margin-left: auto;
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-radius: 9999px;
+      padding: 2px 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .cart-empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 32px;
+      text-align: center;
+      color: var(--muted-foreground);
+      font-size: 14px;
+    }
+    .cart-empty svg { width: 40px; height: 40px; opacity: 0.4; }
+    .cart-items { flex: 1; overflow-y: auto; }
+    .cart-item { display: flex; align-items: center; gap: 12px; padding: 16px; border-bottom: 1px solid var(--border); }
+    .cart-item-img { position: relative; width: 56px; height: 56px; flex-shrink: 0; overflow: hidden; border-radius: 12px; background: var(--secondary); }
+    .cart-item-img img { width: 100%; height: 100%; object-fit: cover; }
+    .cart-item-info { min-width: 0; flex: 1; }
+    .cart-item-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cart-item-price { font-size: 14px; color: var(--primary); }
+    .qty { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 28px; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      color: var(--foreground);
+      transition: background 0.15s ease;
+    }
+    .qty-btn:hover { background: var(--secondary); }
+    .qty-btn .icon { width: 14px; height: 14px; }
+    .qty-num { width: 20px; text-align: center; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .cart-foot { padding: 20px; border-top: 1px solid var(--border); }
+    .cart-field { margin-bottom: 12px; }
+    .cart-field label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted-foreground);
+    }
+    .cart-field input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font: inherit;
+      background: var(--background);
+      color: var(--foreground);
+    }
+    .cart-error {
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: #b42318;
+    }
+    .cart-total { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .cart-total .label { color: var(--muted-foreground); }
+    .cart-total .amount { font-family: var(--font-heading); font-size: 24px; font-weight: 700; color: var(--primary); }
+    .btn-submit {
+      width: 100%;
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-radius: 9999px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      transition: transform 0.15s ease;
+    }
+    .btn-submit:hover:not(:disabled) { transform: scale(1.02); }
+    .btn-submit:active:not(:disabled) { transform: scale(0.98); }
+    .btn-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Inline (mobile) cart */
+    .cart-inline { padding: 0 16px 112px; }
+    .cart-inline .wrap { max-width: 28rem; margin: 0 auto; }
+
+    /* Mobile sticky bar */
+    .mobile-bar {
+      position: fixed;
+      inset-inline: 0;
+      bottom: 0;
+      z-index: 40;
+      border-top: 1px solid var(--border);
+      background: color-mix(in oklab, var(--card) 95%, transparent);
+      backdrop-filter: blur(8px);
+      padding: 12px;
+    }
+    .mobile-bar.hidden { display: none; }
+    .mobile-bar button {
+      margin: 0 auto;
+      display: flex;
+      width: 100%;
+      max-width: 28rem;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-radius: 9999px;
+      padding: 12px 20px;
+    }
+    .mobile-bar .left { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+    .mobile-bar .icon { width: 20px; height: 20px; }
+    .mobile-bar .total { font-family: var(--font-heading); font-size: 18px; font-weight: 700; }
+
+    /* Footer */
+    footer { border-top: 1px solid var(--border); padding: 32px 16px; text-align: center; }
+    footer .name { font-family: var(--font-heading); font-size: 18px; font-weight: 600; }
+    footer .copy { margin-top: 4px; font-size: 14px; color: var(--muted-foreground); }
+
+    /* Success dialog */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: color-mix(in oklab, var(--foreground) 40%, transparent);
+      backdrop-filter: blur(4px);
+    }
+    .overlay.show { display: flex; }
+    .dialog {
+      width: 100%;
+      max-width: 24rem;
+      border-radius: 24px;
+      background: var(--card);
+      padding: 32px;
+      text-align: center;
+    }
+    .dialog svg { width: 56px; height: 56px; margin: 0 auto; color: var(--accent); stroke: currentColor; fill: none; stroke-width: 2; }
+    .dialog h3 { margin-top: 16px; font-family: var(--font-heading); font-size: 24px; font-weight: 700; }
+    .dialog p { margin-top: 8px; font-size: 14px; color: var(--muted-foreground); }
+    .dialog button {
+      margin-top: 24px;
+      width: 100%;
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-radius: 9999px;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      transition: transform 0.15s ease;
+    }
+    .dialog button:hover { transform: scale(1.02); }
+
+    /* Responsive */
+    @media (min-width: 640px) {
+      .grid { grid-template-columns: 1fr 1fr; }
+      .hero h1 { font-size: 56px; }
+      .menu-head h2 { font-size: 48px; }
+    }
+    @media (min-width: 768px) {
+      .nav, .hero, .menu { padding-left: 24px; padding-right: 24px; }
+      .hero { grid-template-columns: 1fr 1fr; padding-top: 40px; padding-bottom: 80px; }
+      .hero-image { aspect-ratio: 1 / 1; }
+    }
+    @media (min-width: 1024px) {
+      .app { display: flex; }
+      .cart-sidebar { display: flex; }
+      .main { margin-left: var(--sidebar-w); }
+      .cart-inline, .mobile-bar { display: none !important; }
+      .grid { grid-template-columns: 1fr 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Fixed cart sidebar (desktop) -->
+    <aside class="cart-sidebar">
+      <div class="cart" id="cart-desktop"></div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main">
+      <header>
+        <nav class="nav">
+          <span class="logo">茶序<span>.</span></span>
+          <a href="#menu" class="btn-primary">立即點餐</a>
+        </nav>
+        <div class="hero">
+          <div>
+            <p class="hero-eyebrow">Cha Xu · 手作茶飲</p>
+            <h1>一杯好茶，<br />從產地到指尖。</h1>
+            <p class="lead">嚴選台灣高山茶葉與當季新鮮食材，每一杯都是現點現做。線上點餐，到店即取。</p>
+            <div class="hero-actions">
+              <a href="#menu" class="btn-primary">瀏覽菜單</a>
+              <div class="badge-open"><span class="dot"></span>營業中 · 11:00–21:00</div>
+            </div>
+          </div>
+          <div class="hero-image">
+            <img src="hero-drinks.png" alt="多款手搖飲料擺放於溫暖檯面上" />
+          </div>
+        </div>
+      </header>
+
+      <section id="menu" class="menu">
+        <div class="menu-head">
+          <p class="eyebrow">Our Menu</p>
+          <h2>今天想喝點什麼？</h2>
+        </div>
+        <div class="filters" id="filters"></div>
+        <div class="grid" id="grid"></div>
+      </section>
+
+      <!-- Inline cart (mobile/tablet) -->
+      <section class="cart-inline">
+        <div class="wrap">
+          <div class="cart" id="cart-mobile"></div>
+        </div>
+      </section>
+
+      <footer>
+        <p class="name">茶序 Cha Xu</p>
+        <p class="copy">© 2026 茶序手作茶飲 · 用心做好每一杯</p>
+      </footer>
+    </main>
+
+    <!-- Sticky summary bar (mobile only) -->
+    <div class="mobile-bar hidden" id="mobile-bar">
+      <button type="button" onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth',block:'end'})">
+        <span class="left">
+          <svg class="icon" viewBox="0 0 24 24" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span id="bar-count">0 杯</span>
+        </span>
+        <span class="total" id="bar-total">NT$0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Success dialog -->
+  <div class="overlay" id="overlay">
+    <div class="dialog">
+      <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+      <h3>訂單已送出！</h3>
+      <p id="dialog-message">感謝您的點購，我們正在為您現做手搖飲，請稍候取餐。</p>
+      <button type="button" onclick="closeDialog()">繼續點餐</button>
+    </div>
+  </div>
+
+  <script>
+    // ---- Data (loaded from API) ----
+    let drinks = [];
+    let categories = ["全部"];
+
+    // ---- SVG icons ----
+    const icons = {
+      plus: '<svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+      minus: '<svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>',
+      trash: '<svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+      bag: '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" style="width:20px;height:20px"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+    };
+
+    // ---- State ----
+    let cart = [];
+    let activeCategory = "全部";
+    let isSubmitting = false;
+    let submitError = "";
+    let customerName = "";
+    let customerPhone = "";
+
+    const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    // ---- Cart actions ----
+    function addToCart(id) {
+      const drinkId = Number(id);
+      const drink = drinks.find((d) => d.id === drinkId);
+      const existing = cart.find((i) => i.id === drinkId);
+      if (existing) existing.quantity += 1;
+      else cart.push({ ...drink, quantity: 1 });
+      render();
+    }
+    function increase(id) {
+      const drinkId = Number(id);
+      const item = cart.find((i) => i.id === drinkId);
+      if (item) item.quantity += 1;
+      render();
+    }
+    function decrease(id) {
+      const drinkId = Number(id);
+      const item = cart.find((i) => i.id === drinkId);
+      if (!item) return;
+      item.quantity -= 1;
+      if (item.quantity <= 0) cart = cart.filter((i) => i.id !== drinkId);
+      render();
+    }
+    async function loadMenu() {
+      const res = await fetch("/api/beverages");
+      if (!res.ok) throw new Error("無法載入菜單");
+      drinks = await res.json();
+      const uniqueCategories = [...new Set(drinks.map((d) => d.category).filter(Boolean))];
+      categories = ["全部", ...uniqueCategories];
+      renderFilters();
+      renderGrid();
+    }
+
+    function updateCustomerName(value) {
+      customerName = value;
+      submitError = "";
+    }
+    function updateCustomerPhone(value) {
+      customerPhone = value;
+    }
+
+    async function submitOrder() {
+      if (cart.length === 0 || isSubmitting) return;
+
+      if (!customerName.trim()) {
+        submitError = "請填寫客人姓名後再送出訂單";
+        render();
+        return;
+      }
+
+      isSubmitting = true;
+      submitError = "";
+      render();
+
+      try {
+        const res = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            customer_name: customerName.trim(),
+            customer_phone: customerPhone.trim() || null,
+            items: cart.map((item) => ({
+              beverage_id: item.id,
+              quantity: item.quantity,
+            })),
+          }),
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "送出訂單失敗");
+
+        cart = [];
+        customerName = "";
+        customerPhone = "";
+        document.getElementById("dialog-message").textContent =
+          `訂單編號 #${data.id} 已建立，總金額 NT$${Math.round(data.total_amount)}。我們正在為您現做手搖飲，請稍候取餐。`;
+        document.getElementById("overlay").classList.add("show");
+      } catch (error) {
+        submitError = error.message || "送出訂單失敗，請稍後再試";
+      } finally {
+        isSubmitting = false;
+        render();
+      }
+    }
+    function closeDialog() {
+      document.getElementById("overlay").classList.remove("show");
+    }
+
+    // ---- Render ----
+    function renderFilters() {
+      document.getElementById("filters").innerHTML = categories
+        .map((cat) => `<button type="button" class="filter ${cat === activeCategory ? "active" : ""}" onclick="setCategory('${cat}')">${cat}</button>`)
+        .join("");
+    }
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderFilters();
+      renderGrid();
+    }
+    function renderGrid() {
+      const filtered = activeCategory === "全部" ? drinks : drinks.filter((d) => d.category === activeCategory);
+      document.getElementById("grid").innerHTML = filtered
+        .map(
+          (d) => `
+        <div class="card">
+          <div class="card-img">
+            ${d.tag ? `<span class="card-tag">${escapeHtml(d.tag)}</span>` : ""}
+            <img src="${d.image}" alt="${escapeHtml(d.name)}" loading="lazy" />
+          </div>
+          <div class="card-body">
+            <div style="flex:1">
+              <h3 class="card-title">${escapeHtml(d.name)}</h3>
+              <p class="card-desc">${escapeHtml(d.description)}</p>
+            </div>
+            <div class="card-foot">
+              <span class="price"><small>NT$</small>${d.price}</span>
+              <button type="button" class="btn-add" onclick="addToCart(${d.id})" aria-label="將 ${escapeHtml(d.name)} 加入訂單">${icons.plus}加入</button>
+            </div>
+          </div>
+        </div>`
+        )
+        .join("");
+    }
+
+    function cartHtml() {
+      const total = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+      const count = cart.reduce((s, i) => s + i.quantity, 0);
+      const head = `
+        <div class="cart-head">
+          ${icons.bag.replace('width:20px;height:20px', 'width:20px;height:20px').replace('stroke="currentColor"', 'stroke="var(--primary)"')}
+          <h2>我的訂單</h2>
+          ${count > 0 ? `<span class="cart-count">${count} 杯</span>` : ""}
+        </div>`;
+      const body = cart.length === 0
+        ? `<div class="cart-empty">${icons.bag}<p>還沒有點任何飲料<br />快從菜單選一杯吧！</p></div>`
+        : `<ul class="cart-items">${cart
+            .map(
+              (i) => `
+          <li class="cart-item">
+            <div class="cart-item-img"><img src="${i.image}" alt="${escapeHtml(i.name)}" /></div>
+            <div class="cart-item-info">
+              <p class="cart-item-name">${escapeHtml(i.name)}</p>
+              <p class="cart-item-price">NT$${i.price}</p>
+            </div>
+            <div class="qty">
+              <button type="button" class="qty-btn" onclick="decrease(${i.id})" aria-label="減少一杯 ${escapeHtml(i.name)}">${i.quantity > 1 ? icons.minus : icons.trash}</button>
+              <span class="qty-num">${i.quantity}</span>
+              <button type="button" class="qty-btn" onclick="increase(${i.id})" aria-label="增加一杯 ${escapeHtml(i.name)}">${icons.plus}</button>
+            </div>
+          </li>`
+            )
+            .join("")}</ul>`;
+      const foot = `
+        <div class="cart-foot">
+          <div class="cart-field">
+            <label>客人姓名</label>
+            <input type="text" placeholder="例如：王小明" value="${escapeHtml(customerName)}" oninput="updateCustomerName(this.value)" />
+          </div>
+          <div class="cart-field">
+            <label>聯絡電話（選填）</label>
+            <input type="tel" placeholder="例如：0912345678" value="${escapeHtml(customerPhone)}" oninput="updateCustomerPhone(this.value)" />
+          </div>
+          ${submitError ? `<p class="cart-error">${escapeHtml(submitError)}</p>` : ""}
+          <div class="cart-total"><span class="label">總計</span><span class="amount">NT$${total}</span></div>
+          <button type="button" class="btn-submit" onclick="submitOrder()" ${cart.length === 0 || isSubmitting ? "disabled" : ""}>${isSubmitting ? "送出中..." : "送出訂單"}</button>
+        </div>`;
+      return head + body + foot;
+    }
+
+    function renderMobileBar() {
+      const total = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+      const count = cart.reduce((s, i) => s + i.quantity, 0);
+      const bar = document.getElementById("mobile-bar");
+      bar.classList.toggle("hidden", count === 0);
+      document.getElementById("bar-count").textContent = count + " 杯";
+      document.getElementById("bar-total").textContent = "NT$" + total;
+    }
+
+    function render() {
+      const html = cartHtml();
+      document.getElementById("cart-desktop").innerHTML = html;
+      document.getElementById("cart-mobile").innerHTML = html;
+      renderMobileBar();
+    }
+
+    // ---- Init ----
+    loadMenu().catch((error) => {
+      document.getElementById("grid").innerHTML =
+        `<p style="grid-column:1/-1;text-align:center;color:var(--muted-foreground);padding:32px 0;">${escapeHtml(error.message || "菜單載入失敗")}</p>`;
+    });
+    render();
+  </script>
+</body>
+</html>
